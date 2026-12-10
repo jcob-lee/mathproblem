@@ -23,9 +23,8 @@ problems/
   0001-<주제>/
     problem.md      # 원본 + 변형 문제 + 정답/풀이
     original.png    # (선택) 원본 문제 이미지
-    problem.hwp     # 한글 파일 (problem.md에서 변환)
-    problem.hwpx    # 한글 파일 HWPX 사본
-scripts/            # 검산용 스크립트
+exams/              # 만들어진 시험지 (.hwp / .hwpx)
+scripts/            # 검산(check.py), 시험지 생성(make_exam.py), 변환(md2hwp.py)
 TEMPLATE.md         # 새 문제 작성 양식
 ```
 
@@ -34,8 +33,25 @@ TEMPLATE.md         # 새 문제 작성 양식
 1. 원본 문제를 올린다. 텍스트, 사진, PDF 모두 가능.
 2. `TEMPLATE.md` 형식으로 `problems/NNNN-<주제>/problem.md`를 만든다.
 3. 숫자 변형과 함수 변형 문제를 작성하고 정답을 검산한다.
-4. `python scripts/md2hwp.py problems/NNNN-<주제>/problem.md` 로 한글 파일(.hwp)을 만든다. 수식은 한글 수식 개체로 들어간다.
+4. 시험지를 만든다 (아래).
 5. 커밋한다.
+
+## 시험지 만들기 (한글 .hwp)
+
+```bash
+pip install python-hwpx
+python scripts/make_exam.py problems/0001-*/problem.md -o "exams/시험지.hwp" --title "정적분의 활용 평가"
+```
+
+- 앞쪽은 **학생용 시험지**(문제·선택지·풀이 공간), 뒤쪽은 새 페이지부터 **교사용**(빠른 정답표, 문항별 출처·바뀐 점·정답·풀이)이다.
+  인쇄할 때 페이지 범위로 골라 뽑는다.
+- 여러 문제 파일을 나열하면 순서대로 번호를 매겨 한 시험지로 묶는다.
+- `--only 변형` 변형 문항만 / `--only 원본` 원본만
+- `--per-page 2` 한 페이지 문항 수 (기본 2, 0이면 이어서)
+- `--work-lines 10` 문항 아래 풀이 공간 줄 수
+- `--part student` 또는 `--part teacher` 한쪽만 담은 파일
+- `.hwp`와 함께 `.hwpx` 사본도 저장된다. 수식은 한글 수식 개체라 한글에서 바로 편집할 수 있다.
+- 문항 하나를 그대로 문서로 보려면 `python scripts/md2hwp.py <problem.md>`.
 
 ## 문제 목록
 

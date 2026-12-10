@@ -36,6 +36,30 @@ def p_0001_v3_mixed():
     return shift_area(x**2 - 4, 3, 2, 6)
 
 
+def sphere_drop(R, H, r, n):
+    """반지름 R, 높이 H 원기둥에 가득 찬 물에서 반지름 r 구 n개를 넣었다 뺀 뒤 물 높이."""
+    removed = n * sp.Rational(4, 3) * sp.pi * r**3
+    drop = sp.simplify(removed / (sp.pi * R**2))
+    assert 2 * r <= H and r <= R, "구가 그릇에 들어가야 함"
+    return dict(drop=drop, height=H - drop)
+
+
+def p_0002_original():
+    return sphere_drop(15, 20, 5, 3)
+
+
+def p_0002_v1():
+    return sphere_drop(10, 20, 5, 3)
+
+
+def p_0002_v2():
+    return sphere_drop(8, 10, 4, 3)
+
+
+def p_0002_v3():
+    return sphere_drop(6, 12, 3, 2)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith(("example_", "p_")) and callable(fn):

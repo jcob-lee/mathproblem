@@ -20,20 +20,8 @@ def shift_area(g, T, root, upto):
     return dict(a=a, S1=S1, S2=S2, S3=S3, total=S1 + S2 + S3)
 
 
-def p_0001_original():
-    return shift_area(x**3 - 1, 2, 1, 4)
 
 
-def p_0001_v1_number():
-    return shift_area(x**3 - 8, 3, 2, 6)
-
-
-def p_0001_v2_function():
-    return shift_area(sp.sqrt(x) - 1, 4, 1, 8)
-
-
-def p_0001_v3_mixed():
-    return shift_area(x**2 - 4, 3, 2, 6)
 
 
 def sphere_drop(R, H, r, n):
@@ -44,12 +32,6 @@ def sphere_drop(R, H, r, n):
     return dict(drop=drop, height=H - drop)
 
 
-def p_0002_original():
-    return sphere_drop(15, 20, 5, 3)
-
-
-def p_0002_v1():
-    return sphere_drop(8, 10, 4, 3)
 
 
 if __name__ == "__main__":

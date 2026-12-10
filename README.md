@@ -40,7 +40,7 @@ TEMPLATE.md         # 새 문제 작성 양식
 
 ```bash
 pip install python-hwpx
-python scripts/make_exam.py problems/0001-*/problem.md -o "exams/시험지.hwp" --title "정적분의 활용 평가"
+python scripts/make_exam.py problems/0003-*/problem.md -o "exams/시험지.hwp" --title "정적분의 활용 평가"
 ```
 
 - 앞쪽은 **학생용 시험지**(문제·선택지·풀이 공간), 뒤쪽은 새 페이지부터 **교사용**(빠른 정답표, 문항별 출처·바뀐 점·정답·풀이)이다.
@@ -58,5 +58,4 @@ python scripts/make_exam.py problems/0001-*/problem.md -o "exams/시험지.hwp" 
 
 | 번호 | 주제 | 단원 | 변형 수 |
 |---|---|---|---|
-| [0001](problems/0001-연속조건-넓이/problem.md) | 연속 조건 + 평행이동 함수의 넓이 | 수학 II | 3 |
-| [0002](problems/0002-구-부피-물높이/problem.md) | 구를 넣었다 뺀 뒤 원기둥 물 높이 | 중1 입체도형 | 1 (숫자) |
+| | | | |

@@ -40,7 +40,7 @@ TEMPLATE.md         # 새 문제 작성 양식
 
 ```bash
 pip install python-hwpx
-python scripts/make_exam.py problems/0003-*/problem.md -o "exams/시험지.hwp" --title "정적분의 활용 평가"
+python scripts/make_exam.py problems/0001-*/problem.md -o "exams/시험지.hwp" --title "정적분의 활용 평가"
 ```
 
 - 앞쪽은 **학생용 시험지**(문제·선택지·풀이 공간), 뒤쪽은 새 페이지부터 **교사용**(빠른 정답표, 문항별 출처·바뀐 점·정답·풀이)이다.

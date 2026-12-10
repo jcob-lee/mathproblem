@@ -59,7 +59,7 @@ def parse(md_path: Path):
 
 
 def para(doc, text="", size=11, bold=False, page_break=False, column_break=False):
-    p = doc.add_paragraph("", include_run=False)
+    p = doc.add_paragraph("", include_run=False, para_pr_id_ref=0)  # 양쪽 정렬 고정
     if page_break:
         p.page_break = True
     elif column_break:
@@ -77,12 +77,19 @@ def write_lines(doc, lines, base):
         if img:
             src = base / img.group(1)
             if src.exists():
-                doc.add_picture(src.read_bytes(), src.suffix.lstrip(".").upper(), width_mm=PIC_MM, alignment="CENTER")
+                doc.add_picture(src.read_bytes(), src.suffix.lstrip(".").upper(), width_mm=PIC_MM, para_pr_id_ref=0)
             continue
         if line.startswith("$$") and line.endswith("$$"):
             line = "        $" + line[2:-2] + "$"
         elif line.startswith("- "):
             line = "• " + line[2:]
+        elif line.startswith("①") and "④" in line:
+            # 선택지: 문제와 한 줄 띄우고 ①②③ / ④⑤ 두 줄로
+            first, second = line.split("④", 1)
+            para(doc)
+            para(doc, first.rstrip())
+            para(doc, "④" + second)
+            continue
         para(doc, line)
 
 
@@ -99,7 +106,7 @@ def build(items, out, title, per_column, part, work_lines, margin_mm=5, gap_mm=8
 
     if part in ("all", "student"):
         para(doc, title, size=16, bold=True)
-        para(doc, "학년 ____  반 ____  번호 ____  이름 ______________")
+        para(doc, "이름 ______________")
         para(doc)
         for n, it in enumerate(items, 1):
             new_col = per_column and n > 1 and (n - 1) % per_column == 0
@@ -125,6 +132,7 @@ def build(items, out, title, per_column, part, work_lines, margin_mm=5, gap_mm=8
             write_lines(doc, it["solution"], it["base"])
 
     out.parent.mkdir(parents=True, exist_ok=True)
+    out.unlink(missing_ok=True)  # 다시 만들 때 이전 시험지를 교체
     doc.save(out)
     return out
 

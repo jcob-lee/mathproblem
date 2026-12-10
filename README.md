@@ -23,6 +23,8 @@ problems/
   0001-<주제>/
     problem.md      # 원본 + 변형 문제 + 정답/풀이
     original.png    # (선택) 원본 문제 이미지
+    problem.hwp     # 한글 파일 (problem.md에서 변환)
+    problem.hwpx    # 한글 파일 HWPX 사본
 scripts/            # 검산용 스크립트
 TEMPLATE.md         # 새 문제 작성 양식
 ```
@@ -32,7 +34,8 @@ TEMPLATE.md         # 새 문제 작성 양식
 1. 원본 문제를 올린다. 텍스트, 사진, PDF 모두 가능.
 2. `TEMPLATE.md` 형식으로 `problems/NNNN-<주제>/problem.md`를 만든다.
 3. 숫자 변형과 함수 변형 문제를 작성하고 정답을 검산한다.
-4. 커밋한다.
+4. `python scripts/md2hwp.py problems/NNNN-<주제>/problem.md` 로 한글 파일(.hwp)을 만든다. 수식은 한글 수식 개체로 들어간다.
+5. 커밋한다.
 
 ## 문제 목록
 

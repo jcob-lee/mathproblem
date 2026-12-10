@@ -23,7 +23,7 @@ problems/
   0001-<주제>/
     problem.md      # 원본 + 변형 문제 + 정답/풀이
     original.png    # (선택) 원본 문제 이미지
-exams/              # 만들어진 시험지 (.hwp / .hwpx)
+exams/              # 만들어진 시험지 (.hwp)
 scripts/            # 검산(check.py), 시험지 생성(make_exam.py), 변환(md2hwp.py)
 TEMPLATE.md         # 새 문제 작성 양식
 ```
@@ -47,10 +47,11 @@ python scripts/make_exam.py problems/0001-*/problem.md -o "exams/시험지.hwp" 
   인쇄할 때 페이지 범위로 골라 뽑는다.
 - 여러 문제 파일을 나열하면 순서대로 번호를 매겨 한 시험지로 묶는다.
 - `--only 변형` 변형 문항만 / `--only 원본` 원본만
-- `--per-page 2` 한 페이지 문항 수 (기본 2, 0이면 이어서)
-- `--work-lines 10` 문항 아래 풀이 공간 줄 수
+- 용지는 A4 **2단**(가운데 구분선, 단 간격 8mm), **여백 모두 5mm**. `--margin`, `--gap`으로 바꿀 수 있다.
+- `--per-column 1` 한 단에 들어갈 문항 수 (기본 1, 0이면 이어서)
+- `--work-lines N` 문항 아래 추가 빈 줄
 - `--part student` 또는 `--part teacher` 한쪽만 담은 파일
-- `.hwp`와 함께 `.hwpx` 사본도 저장된다. 수식은 한글 수식 개체라 한글에서 바로 편집할 수 있다.
+- 기본은 `.hwp`로 저장한다. 깨질 때는 `--hwpx`로 `.hwpx` 파일을 만든다. 수식은 한글 수식 개체라 한글에서 바로 편집할 수 있다.
 - 문항 하나를 그대로 문서로 보려면 `python scripts/md2hwp.py <problem.md>`.
 
 ## 문제 목록

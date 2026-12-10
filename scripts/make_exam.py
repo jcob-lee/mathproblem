@@ -2,13 +2,15 @@
 
 앞쪽: 학생용 시험지 (문제와 선택지만, 풀이 공간 포함)
 뒤쪽: 교사용 (새 페이지에서 시작) 빠른 정답표 → 문항별 출처·변형 내용·정답·풀이
+용지: A4, 2단(가운데 구분선), 여백 모두 5mm
 
 인쇄할 때 페이지 범위를 골라 학생용만, 또는 교사용만 뽑을 수 있다.
 
 사용 예:
     python scripts/make_exam.py problems/0001-*/problem.md -o exams/시험지.hwp --title "정적분의 활용 평가"
     python scripts/make_exam.py problems/0001-*/problem.md --only 변형      # 변형 문항만
-    python scripts/make_exam.py ... --per-page 1                           # 한 페이지에 한 문항
+    python scripts/make_exam.py ... --per-column 2                         # 한 단에 두 문항
+    python scripts/make_exam.py ... --hwpx                                 # .hwpx 파일로 저장
     python scripts/make_exam.py ... --part student                         # 학생용만 담은 파일
 """
 import argparse
@@ -25,6 +27,8 @@ from hwpx import HwpxDocument  # noqa: E402
 warnings.filterwarnings("ignore", message="Saving as .hwp")
 
 TEACHER_ONLY = ("**바뀐 점:**", "**출처:**")
+MM = 7200 / 25.4          # HWPUNIT per mm
+PIC_MM = 90               # 2단 기준 그림 너비
 
 
 def parse(md_path: Path):
@@ -54,10 +58,12 @@ def parse(md_path: Path):
     return items
 
 
-def para(doc, text="", size=11, bold=False, page_break=False):
+def para(doc, text="", size=11, bold=False, page_break=False, column_break=False):
     p = doc.add_paragraph("", include_run=False)
     if page_break:
         p.page_break = True
+    elif column_break:
+        p.column_break = True
     if text:
         add_inline(doc, p, text, size=size, bold=bold)
     else:
@@ -71,7 +77,7 @@ def write_lines(doc, lines, base):
         if img:
             src = base / img.group(1)
             if src.exists():
-                doc.add_picture(src.read_bytes(), src.suffix.lstrip(".").upper(), width_mm=160, alignment="CENTER")
+                doc.add_picture(src.read_bytes(), src.suffix.lstrip(".").upper(), width_mm=PIC_MM, alignment="CENTER")
             continue
         if line.startswith("$$") and line.endswith("$$"):
             line = "        $" + line[2:-2] + "$"
@@ -80,8 +86,15 @@ def write_lines(doc, lines, base):
         para(doc, line)
 
 
-def build(items, out, title, per_page, part, work_lines):
+def setup_page(doc, margin_mm, gap_mm):
+    m = round(margin_mm * MM)
+    doc.page.set_margins(left=m, right=m, top=m, bottom=m, header=m, footer=m, gutter=0)
+    doc.page.set_columns(2, same_gap=round(gap_mm * MM), separator_type="SOLID", separator_width_mm=0.12)
+
+
+def build(items, out, title, per_column, part, work_lines, margin_mm=5, gap_mm=8):
     doc = HwpxDocument.new()
+    setup_page(doc, margin_mm, gap_mm)
     first_page = True
 
     if part in ("all", "student"):
@@ -89,8 +102,8 @@ def build(items, out, title, per_page, part, work_lines):
         para(doc, "학년 ____  반 ____  번호 ____  이름 ______________")
         para(doc)
         for n, it in enumerate(items, 1):
-            new_page = per_page and n > 1 and (n - 1) % per_page == 0
-            p = para(doc, page_break=new_page)
+            new_col = per_column and n > 1 and (n - 1) % per_column == 0
+            p = para(doc, column_break=new_col)
             p.add_run(f"{n}. ", bold=True)
             if it["problem"]:
                 add_inline(doc, p, it["problem"][0])
@@ -113,7 +126,6 @@ def build(items, out, title, per_page, part, work_lines):
 
     out.parent.mkdir(parents=True, exist_ok=True)
     doc.save(out)
-    doc.save(out.with_suffix(".hwpx"))
     return out
 
 
@@ -123,8 +135,11 @@ def main():
     ap.add_argument("-o", "--out", type=Path, default=Path("exams/시험지.hwp"))
     ap.add_argument("--title", default="수학 평가")
     ap.add_argument("--only", help="라벨에 이 글자가 들어간 문항만 (예: 변형, 원본, 숫자)")
-    ap.add_argument("--per-page", type=int, default=2, help="한 페이지당 문항 수 (0이면 이어서 배치)")
-    ap.add_argument("--work-lines", type=int, default=10, help="문항 아래 풀이 공간(빈 줄 수)")
+    ap.add_argument("--per-column", type=int, default=1, help="한 단당 문항 수 (0이면 이어서 배치)")
+    ap.add_argument("--work-lines", type=int, default=0, help="문항 아래 추가 빈 줄 수")
+    ap.add_argument("--margin", type=float, default=5, help="용지 여백 mm (위·아래·왼·오른·머리말·꼬리말)")
+    ap.add_argument("--gap", type=float, default=8, help="단 사이 간격 mm")
+    ap.add_argument("--hwpx", action="store_true", help=".hwp 대신 .hwpx로 저장")
     ap.add_argument("--part", choices=["all", "student", "teacher"], default="all")
     a = ap.parse_args()
 
@@ -133,8 +148,9 @@ def main():
         items = [it for it in items if a.only in it["label"]]
     if not items:
         sys.exit("선택된 문항이 없습니다.")
-    out = build(items, a.out, a.title, a.per_page, a.part, a.work_lines)
-    print(f"saved: {out} (+ .hwpx), {len(items)}문항")
+    out = a.out.with_suffix(".hwpx") if a.hwpx else a.out
+    out = build(items, out, a.title, a.per_column, a.part, a.work_lines, a.margin, a.gap)
+    print(f"saved: {out}, {len(items)}문항")
 
 
 if __name__ == "__main__":

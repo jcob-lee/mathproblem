@@ -59,4 +59,4 @@ python scripts/make_exam.py problems/0001-*/problem.md -o "exams/시험지.hwp" 
 | 번호 | 주제 | 단원 | 변형 수 |
 |---|---|---|---|
 | [0001](problems/0001-연속조건-넓이/problem.md) | 연속 조건 + 평행이동 함수의 넓이 | 수학 II | 3 |
-| [0002](problems/0002-구-부피-물높이/problem.md) | 구를 넣었다 뺀 뒤 원기둥 물 높이 | 중1 입체도형 | 3 (숫자) |
+| [0002](problems/0002-구-부피-물높이/problem.md) | 구를 넣었다 뺀 뒤 원기둥 물 높이 | 중1 입체도형 | 1 (숫자) |

@@ -49,15 +49,7 @@ def p_0002_original():
 
 
 def p_0002_v1():
-    return sphere_drop(10, 20, 5, 3)
-
-
-def p_0002_v2():
     return sphere_drop(8, 10, 4, 3)
-
-
-def p_0002_v3():
-    return sphere_drop(6, 12, 3, 2)
 
 
 if __name__ == "__main__":
